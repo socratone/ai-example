@@ -48,6 +48,17 @@ uv run --package langgraph-langchain-rag python -m langgraph_langchain_rag.app
 
 자세한 설명은 [RAG README](apps/langgraph-langchain-rag/README.md)를 참고하세요.
 
+## LangGraph + LangChain + ChromaDB RAG
+
+기존 RAG와 같은 구조에서 벡터 저장소를 로컬 ChromaDB로 변경한 학습 앱입니다.
+
+```sh
+uv sync --package langgraph-langchain-chroma-rag
+uv run --package langgraph-langchain-chroma-rag python -m langgraph_langchain_chroma_rag.app
+```
+
+자세한 설명은 [ChromaDB RAG README](apps/langgraph-langchain-chroma-rag/README.md)를 참고하세요.
+
 ## 시험지 PDF 분할
 
 ```sh
@@ -63,6 +74,7 @@ uv run --package modal-chat python -m unittest discover -s apps/modal-chat/tests
 uv run --package langgraph-calculator python -m unittest discover -s apps/langgraph-calculator/tests
 uv run --package langgraph-langchain-calculator python -m unittest discover -s apps/langgraph-langchain-calculator/tests
 uv run --package langgraph-langchain-rag python -m unittest discover -s apps/langgraph-langchain-rag/tests
+uv run --package langgraph-langchain-chroma-rag python -m unittest discover -s apps/langgraph-langchain-chroma-rag/tests
 uv run --package exam-pdf-splitter python -m unittest discover -s apps/exam-pdf-splitter/tests
 ```
 

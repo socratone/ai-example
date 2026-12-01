@@ -1,0 +1,16 @@
+[project]
+name = "langgraph-langchain-chroma-rag"
+version = "0.1.0"
+description = "Minimal two-step RAG with LangGraph, LangChain and persistent Chroma"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "langgraph>=1,<2",
+    "langchain-core>=1,<2",
+    "langchain-openai>=1,<2",
+    "langchain-text-splitters>=1,<2",
+    "langchain-chroma>=1,<2",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
