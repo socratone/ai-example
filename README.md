@@ -36,6 +36,18 @@ uv run --package langgraph-langchain-calculator python -m langgraph_langchain_ca
 
 `modal-chat`의 `-q`는 Modal의 진행 표시가 터미널 입력 프롬프트와 겹치지 않도록 합니다. `질문> ` 프롬프트에 메시지를 입력합니다. `/exit`으로 종료할 수 있습니다. modal-chat의 첫 실행에서는 원격 이미지 생성과 모델 다운로드 때문에 시간이 걸릴 수 있습니다. 모델 파일은 Modal Volume에 캐시됩니다. 응답은 생성 완료 후 한 번에 표시됩니다.
 
+## LangGraph + LangChain RAG
+
+텍스트 문서를 분할·임베딩한 후 유사 문서를 검색해 답변하는 학습 앱입니다.
+
+```sh
+uv sync --package langgraph-langchain-rag
+export OPENAI_API_KEY="본인의 API 키"
+uv run --package langgraph-langchain-rag python -m langgraph_langchain_rag.app
+```
+
+자세한 설명은 [RAG README](apps/langgraph-langchain-rag/README.md)를 참고하세요.
+
 ## 시험지 PDF 분할
 
 ```sh
@@ -50,6 +62,7 @@ uv run --package exam-pdf-splitter exam-pdf-splitter ./exam.pdf
 uv run --package modal-chat python -m unittest discover -s apps/modal-chat/tests
 uv run --package langgraph-calculator python -m unittest discover -s apps/langgraph-calculator/tests
 uv run --package langgraph-langchain-calculator python -m unittest discover -s apps/langgraph-langchain-calculator/tests
+uv run --package langgraph-langchain-rag python -m unittest discover -s apps/langgraph-langchain-rag/tests
 uv run --package exam-pdf-splitter python -m unittest discover -s apps/exam-pdf-splitter/tests
 ```
 
