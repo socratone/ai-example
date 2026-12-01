@@ -5,7 +5,7 @@ import unittest
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 
-from langchain_calculator.app import ask, build_agent, calculate
+from langchain_calculator.agent import ask, build_graph, calculate
 from langchain_calculator.calculator import evaluate
 
 
@@ -45,8 +45,8 @@ class AgentTests(unittest.TestCase):
             AIMessage(content="", tool_calls=[tool_call("call-3", "2 + 3")]),
             AIMessage(content="62.5와 5입니다."),
         ])
-        agent = build_agent(model)
-        result = agent.invoke({"messages": [{"role": "user", "content": "계산해 줘"}]})
+        graph = build_graph(model)
+        result = graph.invoke({"messages": [{"role": "user", "content": "계산해 줘"}]})
         # 최종 답변뿐 아니라 실제 도구 결과가 연결되었는지도 확인한다.
         results = {
             msg.tool_call_id: msg.content
@@ -59,12 +59,12 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(result["messages"][-1].content, "62.5와 5입니다.")
 
     def test_plain_answer_and_independent_questions(self):
-        agent = build_agent(FakeModel(responses=[
+        graph = build_graph(FakeModel(responses=[
             AIMessage(content="안녕하세요!"),
             AIMessage(content="반갑습니다."),
         ]))
-        self.assertEqual(ask(agent, "안녕"), "안녕하세요!")
-        result = agent.invoke({"messages": [{"role": "user", "content": "반가워"}]})
+        self.assertEqual(ask(graph, "안녕"), "안녕하세요!")
+        result = graph.invoke({"messages": [{"role": "user", "content": "반가워"}]})
         self.assertEqual(len(result["messages"]), 2)
         self.assertEqual(result["messages"][-1].content, "반갑습니다.")
 

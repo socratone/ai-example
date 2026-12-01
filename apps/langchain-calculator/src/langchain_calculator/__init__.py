@@ -1,1 +1,1 @@
-"""LangChain의 create_agent를 이용한 계산기 학습 예제."""
+"""LangGraph와 LangChain의 기본 구성 요소를 함께 사용하는 계산기 예제."""

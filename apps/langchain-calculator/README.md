@@ -1,6 +1,6 @@
 # langchain-calculator
 
-기존 [langgraph-calculator](../langgraph-calculator/README.md)와 같은 기능을 LangChain 1.x의 `create_agent`로 구현한 독립적인 학습 예제입니다. 기존 앱에는 의존하지 않으며 안전한 계산기와 터미널 입력 코드는 동일하게 유지해 비교할 수 있습니다.
+기존 [langgraph-calculator](../langgraph-calculator/README.md)와 같은 기능을 LangGraph 구조는 그대로 유지하고 LangChain의 구성 요소만 활용한 독립적인 학습 예제입니다. 기존 앱에는 의존하지 않으며 안전한 계산기와 터미널 입력 코드는 동일하게 유지해 비교할 수 있습니다.
 
 ## 실행
 
@@ -26,56 +26,63 @@ AI> 안녕하세요!
 
 ## 핵심 코드
 
+기존 앱처럼 그래프를 직접 정의합니다. 고수준 에이전트 팩토리인 `create_agent()`는 사용하지 않습니다.
+
 ```python
-@tool
-def calculate(expression: str) -> str:
-    """괄호와 소수를 포함한 사칙연산 수식을 계산합니다."""
-    try:
-        return evaluate(expression)
-    except ValueError as exc:
-        return f"계산 오류: {exc}"
+model_with_tools = model.bind_tools([calculate])
 
-agent = create_agent(model=model, tools=[calculate], system_prompt="...")
-result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+def call_model(state: MessagesState):
+    response = model_with_tools.invoke(state["messages"])
+    return {"messages": [response]}
+
+def next_node(state: MessagesState):
+    return "tools" if state["messages"][-1].tool_calls else END
+
+graph = StateGraph(MessagesState)
+graph.add_node("model", call_model)
+graph.add_node("tools", ToolNode([calculate], handle_tool_errors=True))
+graph.add_edge(START, "model")
+graph.add_conditional_edges("model", next_node, {"tools": "tools", END: END})
+graph.add_edge("tools", "model")
+return graph.compile()
 ```
-
-`@tool`이 함수의 이름, 타입 힌트, docstring을 읽어 모델에 전달할 도구 스키마를 생성합니다. `create_agent`는 내부적으로 LangGraph를 이용해 모델과 도구 사이의 반복 실행을 구성합니다. 모델은 실행할 도구를 선택하고, 실제 계산은 Python 함수가 수행합니다.
 
 ```mermaid
 flowchart TD
-    A[사용자 질문] --> B[모델 호출]
-    B -->|도구 요청 있음| C[계산 함수 실행]
+    A[START] --> B[model: ChatOpenAI]
+    B -->|도구 호출 있음| C[tools: ToolNode]
     C --> B
-    B -->|도구 요청 없음| D[최종 답변]
+    B -->|도구 호출 없음| D[END]
 ```
 
-## LangGraph 예제와 비교
+## 기존 LangGraph 예제와 비교
 
-| 개념 | 기존 LangGraph | 새로운 LangChain |
+| 개념 | 기존 langgraph-calculator | 새로운 langchain-calculator |
 | --- | --- | --- |
-| 모델 호출 | OpenAI SDK 직접 호출 | ChatOpenAI |
-| 도구 설명 | JSON Schema 직접 작성 | @tool |
-| 상태 | TypedDict 및 메시지 추가 | 내장 메시지 상태 |
-| 노드/간선 | StateGraph에서 직접 정의 | create_agent 내부에서 구성 |
-| 도구 호출/결과 | JSON 파싱 및 ID 연결 직접 처리 | 자동 실행 및 ToolMessage 생성 |
-| 실행 | graph.invoke | agent.invoke |
+| LLM 호출 | OpenAI SDK 직접 호출 및 응답 변환 | ChatOpenAI.invoke |
+| 도구 스키마 | JSON Schema 직접 작성 | LangChain의 @tool, bind_tools |
+| 상태 | TypedDict 및 전체 메시지 목록 반환 | LangGraph의 MessagesState와 메시지 reducer |
+| 도구 실행 | JSON 파싱, 함수 실행, 결과 메시지와 ID 직접 연결 | LangGraph의 ToolNode |
+| 노드, 간선, 조건 분기 | StateGraph로 직접 정의 | 동일하게 직접 정의 |
+| 실행 | graph.invoke | 동일 |
 
-먼저 기존 예제의 `agent.py`에서 직접 작성한 흐름을 읽고, 이 예제의 `app.py`에서 같은 역할을 하는 추상화를 확인해 보세요. 내부적으로 LangGraph를 사용하기 때문에 실행 방식 자체가 달라지는 것이 아니라, 직접 구현해야 할 코드가 줄어듭니다.
+`MessagesState`와 `ToolNode`는 LangGraph가 제공하는 편의 기능이며, `ChatOpenAI`와 `@tool`은 LangChain 구성 요소입니다. 전체 `langchain` 패키지나 `create_agent` 없이 필요한 패키지만 사용합니다.
+
+먼저 기존 앱의 `agent.py`를 읽고 이 앱의 `agent.py`와 비교하세요. 그래프 구조와 질문 처리 방식은 같고, LLM API 및 도구 실행에 필요한 반복 코드만 줄어듭니다. MessagesState는 노드가 반환한 새 메시지를 기존 상태에 병합합니다.
 
 ## 파일 구성
 
-- `app.py`: 도구 정의, 에이전트 생성, 실행. 핵심 학습 코드입니다.
-- `calculator.py`: 기존 예제와 같은 AST/Decimal 기반 수식 계산. eval을 사용하지 않습니다.
-- `cli.py`: 터미널 입력과 출력, 종료 및 오류 처리.
+- `app.py`: ChatOpenAI 생성과 터미널 실행.
+- `agent.py`: 도구, 상태, 모델/도구 노드, 조건 분기, 그래프 실행. 기존 앱과 같은 구조.
+- `calculator.py`: 기존과 동일한 안전한 AST/Decimal 기반 사칙연산.
+- `cli.py`: 기존과 동일한 터미널 입력과 출력.
 
 ## 테스트
 
-실제 OpenAI API를 호출하지 않고 가짜 채팅 모델을 통해 LangChain의 도구 반복 실행, 다중 호출, 오류 처리 및 독립적인 질문을 테스트합니다.
+실제 OpenAI API를 호출하지 않고 가짜 모델로 도구 반복, 다중 도구 호출, 계산 오류, 독립 질문 및 터미널 동작을 검증합니다.
 
 ```sh
 uv run --package langchain-calculator python -m unittest discover -s apps/langchain-calculator/tests
 ```
 
 워크스페이스 의존성이 바뀌었으므로 lockfile 갱신이 필요하면 루트에서 `uv lock`을 실행합니다.
-
-참고: [LangChain Agents](https://docs.langchain.com/oss/python/langchain/agents), [ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai)

@@ -1,6 +1,6 @@
 # ai-example
 
-uv 워크스페이스 기반 모노레포입니다. `modal-chat`은 Modal GPU의 Qwen 모델과 대화하는 터미널 앱입니다. `langgraph-calculator`는 OpenAI SDK와 LangGraph로 사칙연산 도구를 호출하는 별도 터미널 앱입니다. `langchain-calculator`는 같은 계산기 기능을 LangChain의 create_agent로 구현한 학습용 앱입니다. 세 모델 앱 모두 질문마다 독립적으로 처리하며 대화 기록은 저장하지 않습니다. `exam-pdf-splitter`는 시험지 PDF를 문항별 PNG로 저장하는 로컬 앱입니다.
+uv 워크스페이스 기반 모노레포입니다. `modal-chat`은 Modal GPU의 Qwen 모델과 대화하는 터미널 앱입니다. `langgraph-calculator`는 OpenAI SDK와 LangGraph로 사칙연산 도구를 호출하는 별도 터미널 앱입니다. `langchain-calculator`는 같은 계산기 기능을 LangGraph의 그래프 구조를 유지하고 LangChain 구성 요소로 반복 코드를 줄인 학습용 앱입니다. 세 모델 앱 모두 질문마다 독립적으로 처리하며 대화 기록은 저장하지 않습니다. `exam-pdf-splitter`는 시험지 PDF를 문항별 PNG로 저장하는 로컬 앱입니다.
 
 ## 준비
 
