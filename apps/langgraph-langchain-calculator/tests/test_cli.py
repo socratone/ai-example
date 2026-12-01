@@ -5,7 +5,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-from langchain_calculator.cli import run_chat
+from langgraph_langchain_calculator.cli import run_chat
 
 
 class CliTests(unittest.TestCase):

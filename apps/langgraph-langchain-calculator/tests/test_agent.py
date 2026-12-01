@@ -5,8 +5,8 @@ import unittest
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 
-from langchain_calculator.agent import ask, build_graph, calculate
-from langchain_calculator.calculator import evaluate
+from langgraph_langchain_calculator.agent import ask, build_graph, calculate
+from langgraph_langchain_calculator.calculator import evaluate
 
 
 class FakeModel(FakeMessagesListChatModel):
