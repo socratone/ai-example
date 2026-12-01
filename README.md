@@ -1,6 +1,6 @@
 # ai-example
 
-uv 워크스페이스 기반 모노레포입니다. `modal-chat`은 Modal GPU의 Qwen 모델과 대화하는 터미널 앱입니다. `langgraph-calculator`는 OpenAI SDK와 LangGraph로 사칙연산 도구를 호출하는 별도 터미널 앱입니다. 두 모델 앱 모두 질문마다 독립적으로 처리하며 대화 기록은 저장하지 않습니다. `exam-pdf-splitter`는 시험지 PDF를 문항별 PNG로 저장하는 로컬 앱입니다.
+uv 워크스페이스 기반 모노레포입니다. `modal-chat`은 Modal GPU의 Qwen 모델과 대화하는 터미널 앱입니다. `langgraph-calculator`는 OpenAI SDK와 LangGraph로 사칙연산 도구를 호출하는 별도 터미널 앱입니다. `langchain-calculator`는 같은 계산기 기능을 LangChain의 create_agent로 구현한 학습용 앱입니다. 세 모델 앱 모두 질문마다 독립적으로 처리하며 대화 기록은 저장하지 않습니다. `exam-pdf-splitter`는 시험지 PDF를 문항별 PNG로 저장하는 로컬 앱입니다.
 
 ## 준비
 
@@ -27,6 +27,13 @@ export OPENAI_API_KEY="본인의 API 키"
 uv run --package langgraph-calculator python -m langgraph_calculator.app
 ```
 
+LangChain 계산기 예제는 아래 명령으로 실행합니다. [langchain-calculator README](apps/langchain-calculator/README.md)에서 기존 LangGraph 예제와의 차이를 확인할 수 있습니다.
+
+```sh
+uv sync --package langchain-calculator
+uv run --package langchain-calculator python -m langchain_calculator.app
+```
+
 `modal-chat`의 `-q`는 Modal의 진행 표시가 터미널 입력 프롬프트와 겹치지 않도록 합니다. `질문> ` 프롬프트에 메시지를 입력합니다. `/exit`으로 종료할 수 있습니다. modal-chat의 첫 실행에서는 원격 이미지 생성과 모델 다운로드 때문에 시간이 걸릴 수 있습니다. 모델 파일은 Modal Volume에 캐시됩니다. 응답은 생성 완료 후 한 번에 표시됩니다.
 
 ## 시험지 PDF 분할
@@ -42,6 +49,7 @@ uv run --package exam-pdf-splitter exam-pdf-splitter ./exam.pdf
 ```sh
 uv run --package modal-chat python -m unittest discover -s apps/modal-chat/tests
 uv run --package langgraph-calculator python -m unittest discover -s apps/langgraph-calculator/tests
+uv run --package langchain-calculator python -m unittest discover -s apps/langchain-calculator/tests
 uv run --package exam-pdf-splitter python -m unittest discover -s apps/exam-pdf-splitter/tests
 ```
 
