@@ -1,4 +1,4 @@
-"""Terminal behavior without a Modal account."""
+"""API 호출 없이 터미널 동작을 검증한다."""
 
 import io
 import unittest

@@ -1,1 +1,1 @@
-"""A terminal calculator agent backed by LangGraph and Modal."""
+"""OpenAI SDK와 LangGraph를 사용하는 터미널 계산기 예제."""
