@@ -1,4 +1,4 @@
-# langchain-calculator
+# langgraph-langchain-calculator
 
 기존 [langgraph-calculator](../langgraph-calculator/README.md)와 같은 기능을 LangGraph 구조는 그대로 유지하고 LangChain의 구성 요소만 활용한 독립적인 학습 예제입니다. 기존 앱에는 의존하지 않으며 안전한 계산기와 터미널 입력 코드는 동일하게 유지해 비교할 수 있습니다.
 
@@ -7,9 +7,9 @@
 저장소 루트에서 Python 3.12와 uv를 사용합니다. OpenAI API 키가 필요하며 사용량에 따라 비용이 발생합니다.
 
 ```sh
-uv sync --package langchain-calculator
+uv sync --package langgraph-langchain-calculator
 export OPENAI_API_KEY="본인의 API 키"
-uv run --package langchain-calculator python -m langchain_calculator.app
+uv run --package langgraph-langchain-calculator python -m langgraph_langchain_calculator.app
 ```
 
 기본 모델은 기존 예제와 같은 `gpt-4.1-mini`입니다. 필요하면 `OPENAI_MODEL` 환경 변수로 변경합니다. API 키를 커밋하지 않습니다. Modal, GPU, vLLM은 필요하지 않습니다.
@@ -57,7 +57,7 @@ flowchart TD
 
 ## 기존 LangGraph 예제와 비교
 
-| 개념 | 기존 langgraph-calculator | 새로운 langchain-calculator |
+| 개념 | 기존 langgraph-calculator | 새로운 langgraph-langchain-calculator |
 | --- | --- | --- |
 | LLM 호출 | OpenAI SDK 직접 호출 및 응답 변환 | ChatOpenAI.invoke |
 | 도구 스키마 | JSON Schema 직접 작성 | LangChain의 @tool, bind_tools |
@@ -82,7 +82,7 @@ flowchart TD
 실제 OpenAI API를 호출하지 않고 가짜 모델로 도구 반복, 다중 도구 호출, 계산 오류, 독립 질문 및 터미널 동작을 검증합니다.
 
 ```sh
-uv run --package langchain-calculator python -m unittest discover -s apps/langchain-calculator/tests
+uv run --package langgraph-langchain-calculator python -m unittest discover -s apps/langgraph-langchain-calculator/tests
 ```
 
 워크스페이스 의존성이 바뀌었으므로 lockfile 갱신이 필요하면 루트에서 `uv lock`을 실행합니다.

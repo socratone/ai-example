@@ -4,8 +4,8 @@ import os
 
 from langchain_openai import ChatOpenAI
 
-from langchain_calculator.agent import ask, build_graph
-from langchain_calculator.cli import run_chat
+from langgraph_langchain_calculator.agent import ask, build_graph
+from langgraph_langchain_calculator.cli import run_chat
 
 
 def main() -> None:

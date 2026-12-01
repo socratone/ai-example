@@ -5,7 +5,7 @@ from langchain_core.tools import tool
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from langchain_calculator.calculator import evaluate
+from langgraph_langchain_calculator.calculator import evaluate
 
 
 @tool
