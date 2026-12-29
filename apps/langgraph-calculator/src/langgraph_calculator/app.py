@@ -9,15 +9,17 @@ from langgraph_calculator.cli import run_chat
 
 
 def main() -> None:
-    # SDK가 환경 변수 OPENAI_API_KEY를 읽는다. API 키를 코드에 넣지 않는다.
-    # OPENAI_MODEL을 지정하지 않으면 기본 모델을 사용한다.
+    # client ← OPENAI_API_KEY 환경 변수로 SDK 클라이언트 생성, 작업 후 정리
     with OpenAI() as client:
+        # model ← OPENAI_MODEL 환경 변수 또는 gpt-4.1-mini
         model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+        # graph ← SDK 클라이언트와 모델을 연결한 그래프 (한 번 생성)
         graph = build_graph(client, model)
 
-        # 그래프는 한 번만 만들고, 질문을 입력할 때마다 새로 실행한다.
+        # 질문 반복 처리 ← 매 질문마다 ask로 그래프 실행
         run_chat(lambda question: ask(graph, question))
 
 
+# 직접 실행할 때 main 호출
 if __name__ == "__main__":
     main()
