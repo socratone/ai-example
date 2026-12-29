@@ -1,0 +1,15 @@
+[project]
+name = "langgraph-memory-chat"
+version = "0.1.0"
+description = "Persistent conversation memory with LangGraph and SQLite"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "langgraph>=1,<2",
+    "langchain-core>=1,<2",
+    "langchain-openai>=1,<2",
+    "langgraph-checkpoint-sqlite>=3,<4",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
