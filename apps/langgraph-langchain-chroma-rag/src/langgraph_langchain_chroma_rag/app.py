@@ -10,6 +10,12 @@ from langgraph_langchain_chroma_rag.rag import build_graph, build_index
 
 
 def main() -> None:
+    # 의사코드: 앱 전체 실행 흐름
+    # 1. 실행 옵션에서 문서 폴더와 DB 폴더를 결정한다.
+    # 2. 임베딩 모델과 답변 생성 모델을 준비한다.
+    # 3. 문서 인덱스를 준비하고 RAG 그래프를 생성한다.
+    # 4. 반복: 질문 입력 → 검색 → 답변 생성 → 출처와 답변 출력.
+    #    종료 명령이나 입력 종료 시 반복을 끝낸다.
     parser = argparse.ArgumentParser(description="텍스트 문서에 질문하는 ChromaDB RAG 예제")
     parser.add_argument(
         "directory", nargs="?", type=Path,
@@ -21,6 +27,7 @@ def main() -> None:
     args = parser.parse_args()
 
     # OPENAI_API_KEY는 환경 변수에서 자동으로 읽는다.
+    # embeddings는 문서·질문을 벡터로 바꾸고, model은 답변 텍스트를 생성한다.
     embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
     model = ChatOpenAI(model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"))
 
