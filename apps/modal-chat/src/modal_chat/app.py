@@ -2,12 +2,16 @@
 
 import modal
 
+# MODEL_ID ← 사용할 Qwen 모델 ID
 MODEL_ID = "Qwen/Qwen3-0.6B"
+# CACHE_DIR ← 모델 캐시의 원격 컨테이너 경로
 CACHE_DIR = "/model-cache"
 
-# 앱 이름, 모델 파일을 보관할 저장소, 원격 컨테이너 환경을 정의합니다.
+# app ← Modal에서 사용할 애플리케이션 등록
 app = modal.App("ai-example-modal-chat")
+# cache ← 모델 파일을 보존할 Modal Volume 열기 또는 생성
 cache = modal.Volume.from_name("ai-example-modal-chat-cache", create_if_missing=True)
+# image ← Python 3.12 이미지에 라이브러리 설치 및 HF_HOME 캐시 경로 설정
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .uv_pip_install("torch", "transformers>=5,<6", "langchain-huggingface==1.2.3")
@@ -15,16 +19,17 @@ image = (
 )
 
 
-# 사용 가능한 GPU(L4, A10, T4)를 골라 특정 GPU의 배정 대기를 줄입니다.
+# 원격 실행 설정 ← 사용 가능한 GPU, 컨테이너 이미지, 캐시 볼륨, 실행 제한 600초
 @app.cls(image=image, gpu="any", volumes={CACHE_DIR: cache}, timeout=600)
 class ChatModel:
-    # 새 컨테이너가 시작될 때 한 번 실행되므로 모델을 매 질문마다 로드하지 않습니다.
+    # 컨테이너 시작 시 load를 한 번 실행 (질문마다 모델을 다시 로드하지 않음)
     @modal.enter()
     def load(self) -> None:
         """새 GPU 컨테이너에서 모델을 한 번 로드합니다."""
         from langchain_huggingface import HuggingFacePipeline
 
-        # LangChain이 Hugging Face 모델 로드와 텍스트 생성을 감쌉니다.
+        # llm ← 지정 모델 ID의 Hugging Face 텍스트 생성 모델을 GPU 0에 float16으로 로드
+        # 생성 설정 ← 최대 새 토큰 256개, 샘플링 활성화 및 temperature/top-p/top-k 지정
         self.llm = HuggingFacePipeline.from_model_id(
             model_id=MODEL_ID,
             task="text-generation",
@@ -38,30 +43,32 @@ class ChatModel:
                 "top_k": 20,
             },
         )
-        # 다운로드한 모델 파일을 다음 컨테이너에서도 쓸 수 있게 저장합니다.
+        # 모델 파일 다운로드 결과를 Volume에 커밋하여 다음 컨테이너에서 재사용
         cache.commit()
 
-    # .remote(prompt)로 호출하면 이 메서드가 내 컴퓨터 대신 Modal에서 실행됩니다.
+    # generate를 Modal 원격 호출 가능한 메서드로 등록
     @modal.method()
     def generate(self, prompt: str) -> str:
         """질문을 Qwen 채팅 형식으로 만들고 LangChain으로 답변을 받습니다."""
-        # Qwen의 채팅 형식을 적용하고 긴 추론 출력(thinking)은 끕니다.
+        # chat_prompt ← 사용자 입력을 Qwen 채팅 템플릿으로 변환
+        # 답변 생성 시작 표시는 추가하고 thinking 모드는 끔
         chat_prompt = self.llm.pipeline.tokenizer.apply_chat_template(
             [{"role": "user", "content": prompt}],
             tokenize=False,
             add_generation_prompt=True,
             enable_thinking=False,
         )
-        # skip_prompt=True는 결과에서 입력 질문 부분을 제외합니다.
+        # 반환 ← LLM 응답에서 입력 프롬프트 제외 후 앞뒤 공백 제거
         return self.llm.invoke(chat_prompt, skip_prompt=True).strip()
 
 
-# 이 함수는 Modal이 아니라 내 컴퓨터에서 실행됩니다.
+# main을 로컬 터미널 진입점으로 등록 (GPU 컨테이너에서 실행되지 않음)
 @app.local_entrypoint()
 def main() -> None:
     """로컬 터미널의 질문을 Modal 원격 메서드에 연결합니다."""
     from modal_chat.cli import run_chat
 
+    # model ← 원격 ChatModel 클래스의 호출용 객체
     model = ChatModel()
-    # lambda는 터미널의 질문을 generate.remote(...)로 전달하는 짧은 함수입니다.
+    # 질문 반복 처리 ← 입력받을 때마다 원격 generate 메서드에 질문 전달
     run_chat(lambda prompt: model.generate.remote(prompt))
