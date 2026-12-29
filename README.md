@@ -1,6 +1,6 @@
 # ai-example
 
-uv 워크스페이스 기반 모노레포입니다. `modal-chat`은 Modal GPU의 Qwen 모델과 대화하는 터미널 앱입니다. `langgraph-calculator`는 OpenAI SDK와 LangGraph로 사칙연산 도구를 호출하는 별도 터미널 앱입니다. `langgraph-langchain-calculator`는 같은 계산기 기능을 LangGraph의 그래프 구조를 유지하고 LangChain 구성 요소로 반복 코드를 줄인 학습용 앱입니다. 세 모델 앱 모두 질문마다 독립적으로 처리하며 대화 기록은 저장하지 않습니다. `exam-pdf-splitter`는 시험지 PDF를 문항별 PNG로 저장하는 로컬 앱입니다.
+uv 워크스페이스 기반 모노레포입니다. `modal-chat`은 Modal GPU의 Qwen 모델과 대화하는 터미널 앱입니다. `langgraph-calculator`는 OpenAI SDK와 LangGraph로 사칙연산 도구를 호출하는 별도 터미널 앱입니다. `langgraph-langchain-calculator`는 같은 계산기 기능을 LangGraph의 그래프 구조를 유지하고 LangChain 구성 요소로 반복 코드를 줄인 학습용 앱입니다. 위 세 모델 앱은 질문마다 독립적으로 처리하며 대화 기록은 저장하지 않습니다. `langgraph-memory-chat`은 SQLite 체크포인터를 사용하여 대화 상태를 저장하는 앱입니다. `exam-pdf-splitter`는 시험지 PDF를 문항별 PNG로 저장하는 로컬 앱입니다.
 
 ## 준비
 
@@ -59,6 +59,19 @@ uv run --package langgraph-langchain-chroma-rag python -m langgraph_langchain_ch
 
 자세한 설명은 [ChromaDB RAG README](apps/langgraph-langchain-chroma-rag/README.md)를 참고하세요.
 
+## LangGraph Memory Chat
+
+같은 thread_id의 대화를 SQLite에 저장하고 앱 재실행 시 복원하는 학습 앱입니다.
+
+```sh
+uv sync --package langgraph-memory-chat
+export OPENAI_API_KEY="본인의 API 키"
+uv run --package langgraph-memory-chat python -m langgraph_memory_chat.app
+```
+
+`--thread-id study`로 별도 대화를 선택하고 `/history`로 기록을 확인할 수 있습니다.
+자세한 설명은 [Memory Chat README](apps/langgraph-memory-chat/README.md)를 참고하세요.
+
 ## 시험지 PDF 분할
 
 ```sh
@@ -75,6 +88,7 @@ uv run --package langgraph-calculator python -m unittest discover -s apps/langgr
 uv run --package langgraph-langchain-calculator python -m unittest discover -s apps/langgraph-langchain-calculator/tests
 uv run --package langgraph-langchain-rag python -m unittest discover -s apps/langgraph-langchain-rag/tests
 uv run --package langgraph-langchain-chroma-rag python -m unittest discover -s apps/langgraph-langchain-chroma-rag/tests
+uv run --package langgraph-memory-chat python -m unittest discover -s apps/langgraph-memory-chat/tests
 uv run --package exam-pdf-splitter python -m unittest discover -s apps/exam-pdf-splitter/tests
 ```
 
