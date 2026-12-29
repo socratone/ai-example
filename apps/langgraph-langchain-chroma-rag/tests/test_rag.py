@@ -17,6 +17,8 @@ class FakeEmbeddings(Embeddings):
         self.document_calls = 0
 
     def embed_query(self, text):
+        # 의사코드: 배송이면 첫 번째 축, 환불이면 두 번째 축, 그 외는 세 번째 축 반환.
+        # 같은 주제의 문서와 질문이 동일한 벡터를 갖게 하여 검색 결과를 예측 가능하게 한다.
         if "배송" in text:
             return [1.0, 0.0, 0.0]
         if "환불" in text:
@@ -30,6 +32,9 @@ class FakeEmbeddings(Embeddings):
 
 class RagTest(unittest.TestCase):
     def test_retrieve_and_generate(self):
+        # 의사코드: 테스트 문서 작성 → 인덱싱 → 가짜 LLM으로 그래프 실행
+        # → 프롬프트에 질문과 원문이 포함됐는지 확인
+        # → 검색된 문서의 순서·개수와 최종 답변 검증
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
             (path / "delivery.txt").write_text("배송비는 3500원", encoding="utf-8")
@@ -51,11 +56,15 @@ class RagTest(unittest.TestCase):
             self.assertEqual(result["answer"], "배송비는 3500원입니다.")
 
     def test_empty_documents(self):
+        # 의사코드: 빈 폴더에서 인덱싱 시도 → ValueError 발생 여부 검증
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):
                 build_index(Path(directory), FakeEmbeddings(), Path(directory) / "db")
 
     def test_reopen_index_and_update_documents(self):
+        # 의사코드: 첫 인덱싱 → DB 파일 생성 및 임베딩 호출 확인
+        # → 동일 문서로 DB 다시 열기 → 문서 임베딩 호출 0회 및 검색 결과 확인
+        # → 문서 수정 후 다시 인덱싱 → 임베딩 재생성 및 새 원문 검색 확인
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
             document = path / "delivery.txt"
